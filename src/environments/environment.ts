@@ -3,7 +3,16 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  firebaseConfig : {
+  apiKey: "AIzaSyB5Fm_zKaD_qP3kji3dai625Xn45eXT9zM",
+  authDomain: "barcelona-stats-app.firebaseapp.com",
+  projectId: "barcelona-stats-app",
+  storageBucket: "barcelona-stats-app.firebasestorage.app",
+  messagingSenderId: "885090818125",
+  appId: "1:885090818125:web:c3962b6eba7e8a56ce2404",
+  measurementId: "G-R3N1SKEXX5"
+}
 };
 
 /*

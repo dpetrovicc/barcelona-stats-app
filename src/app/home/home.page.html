@@ -1,20 +1,130 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar color="primary">
     <ion-title>
-      Blank
+      FC Barcelona Stats
     </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openAddModal()" style="--color: black; color: black; font-weight: bold; font-size: 1.1rem;">
+        Dodaj
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  
+  @if (players$ | async; as players) {
+    
+    @if (players.length === 0) {
+      <p class="ion-text-center">Nema unetih igrača. Klikni na DODAJ da dodaš prvog!</p>
+    }
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+    @for (player of players; track player.id) {
+      <ion-card>
+        <ion-card-header>
+          <ion-item lines="none" style="--background: transparent;">
+            <ion-label>
+              <h2 style="font-weight: bold; font-size: 1.4rem;">
+                #{{ player.numero }} {{ player.name }}
+              </h2>
+            </ion-label>
+            <ion-badge slot="end" [color]="player.isInjured ? 'danger' : 'success'">
+              {{ player.isInjured ? 'Povređen' : 'Spreman' }}
+            </ion-badge>
+          </ion-item>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="4">
+                <strong>Utakmice:</strong> {{ player.matchesPlayed }}
+              </ion-col>
+              <ion-col size="4" style="color: #2dd36f;">
+                <strong>Golovi:</strong> {{ player.goals }}
+              </ion-col>
+              <ion-col size="4" style="color: #3880ff;">
+                <strong>Asistencije:</strong> {{ player.assists }}
+              </ion-col>
+            </ion-row>
+            <ion-row class="ion-margin-top">
+              <ion-col size="6">
+                <ion-badge color="warning">Žuti: {{ player.yellowCards }}</ion-badge>
+              </ion-col>
+              <ion-col size="6">
+                <ion-badge color="danger">Crveni: {{ player.redCards }}</ion-badge>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <div class="ion-text-right ion-margin-top">
+            <ion-button fill="clear" color="primary" (click)="openEditModal(player)">
+              <ion-icon slot="start" name="create-outline"></ion-icon> Izmeni
+            </ion-button>
+            <ion-button fill="clear" color="danger" (click)="deletePlayer(player.id)">
+              <ion-icon slot="start" name="trash-outline"></ion-icon> Obriši
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+  } @else {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Učitavanje igrača...</p>
+    </div>
+  }
+
+  <ion-modal [isOpen]="isModalOpen" (didDismiss)="closeModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="secondary">
+          <ion-title>{{ isEditMode ? 'Izmeni Igrača' : 'Dodaj Igrača' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeModal()">Zatvori</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input label="Ime i prezime" labelPlacement="stacked" type="text" [(ngModel)]="selectedPlayer.name" placeholder="npr. Lamine Yamal"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input label="Broj na dresu" labelPlacement="stacked" type="number" [(ngModel)]="selectedPlayer.numero"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input label="Broj utakmica" labelPlacement="stacked" type="number" [(ngModel)]="selectedPlayer.matchesPlayed"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input label="Golovi" labelPlacement="stacked" type="number" [(ngModel)]="selectedPlayer.goals"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input label="Asistencije" labelPlacement="stacked" type="number" [(ngModel)]="selectedPlayer.assists"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input label="Žuti kartoni" labelPlacement="stacked" type="number" [(ngModel)]="selectedPlayer.yellowCards"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input label="Crveni kartoni" labelPlacement="stacked" type="number" [(ngModel)]="selectedPlayer.redCards"></ion-input>
+        </ion-item>
+
+        <ion-item class="ion-margin-top">
+          <ion-toggle [(ngModel)]="selectedPlayer.isInjured" color="danger">Trenutno povređen?</ion-toggle>
+        </ion-item>
+
+        <ion-button expand="block" class="ion-margin-top" (click)="savePlayer()">
+          {{ isEditMode ? 'Sačuvaj izmene' : 'Dodaj u tim' }}
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
 </ion-content>
